@@ -1,0 +1,21 @@
+# 构建产物
+build/
+dist/
+target/
+
+# 本地运行实例（Tomcat base、H2 数据、日志）
+runtime/
+
+# 运行时数据库与本地草稿工作目录
+data/
+work/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 系统
+Thumbs.db
+.DS_Store
+*.log

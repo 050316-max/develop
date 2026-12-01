@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
+         version="6.1">
+
+    <display-name>labkb</display-name>
+    <description>校园实验设备借用平台（企业知识库 + 智能问答后台）</description>
+
+    <!-- ================= 过滤器：编码必须在最前，鉴权其次 ================= -->
+    <filter>
+        <filter-name>encoding</filter-name>
+        <filter-class>com.campus.lab.filter.EncodingFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>encoding</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>auth</filter-name>
+        <filter-class>com.campus.lab.filter.AuthFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>auth</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <!-- ================= 会话：HttpOnly + 仅 Cookie 传输 ================= -->
+    <session-config>
+        <session-timeout>60</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
+    </session-config>
+
+    <!-- ================= 业务参数（也可用 -Dlab.xxx 覆盖） ================= -->
+    <context-param>
+        <param-name>lab.fine.perDay</param-name>
+        <param-value>1.0</param-value>
+    </context-param>
+    <context-param>
+        <param-name>lab.borrow.maxActive</param-name>
+        <param-value>3</param-value>
+    </context-param>
+    <context-param>
+        <param-name>lab.borrow.maxDays</param-name>
+        <param-value>14</param-value>
+    </context-param>
+    <context-param>
+        <param-name>lab.scan.minutes</param-name>
+        <param-value>5</param-value>
+    </context-param>
+    <!-- 可选：配置后启用大模型问答（OpenAI 兼容接口），留空则用本地检索式问答
+    <context-param>
+        <param-name>lab.llm.url</param-name>
+        <param-value>https://api.deepseek.com/v1/chat/completions</param-value>
+    </context-param>
+    <context-param>
+        <param-name>lab.llm.key</param-name>
+        <param-value>sk-xxxx</param-value>
+    </context-param>
+    -->
+
+    <!-- ================= JSP 片段编码 =================
+         静态 include 的 .jspf 片段本身不带 page 指令时，JSP 容器会退回 ISO-8859-1 解析，
+         片段里的中文（侧边栏菜单等）就变成 "å·¥ä½å°" 这样的乱码。
+         真正生效的修复是片断首行的 <%@ page pageEncoding="UTF-8" %>（见 common/head.jspf）；
+         这里再声明一次，覆盖直接访问 .jspf 以及后续新增片段的情况。 -->
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jspf</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+        </jsp-property-group>
+    </jsp-config>
+
+    <welcome-file-list>
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+
+    <error-page>
+        <error-code>404</error-code>
+        <location>/WEB-INF/views/error.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/WEB-INF/views/error.jsp</location>
+    </error-page>
+</web-app>

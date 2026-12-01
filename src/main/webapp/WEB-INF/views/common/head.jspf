@@ -1,0 +1,86 @@
+<%-- 片段被静态 include 时，容器默认按 ISO-8859-1 解析；此处显式声明 UTF-8，避免中文变乱码 --%>
+<%@ page pageEncoding="UTF-8" %>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${pageTitle} · ${appName}</title>
+    <link rel="stylesheet" href="${ctx}/static/css/app.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">LAB</div>
+            <div class="brand-text">
+                <strong>实验设备中心</strong>
+                <span>知识库 · 智能问答</span>
+            </div>
+        </div>
+        <nav class="nav">
+            <a class="nav-item ${nav == 'home' ? 'active' : ''}" href="${ctx}/home">
+                <span class="ico">🏠</span>工作台
+            </a>
+            <a class="nav-item ${nav == 'equip' ? 'active' : ''}" href="${ctx}/equip">
+                <span class="ico">📦</span>设备借用
+            </a>
+            <a class="nav-item ${nav == 'borrow' ? 'active' : ''}" href="${ctx}/borrow/my">
+                <span class="ico">📄</span>我的借用
+            </a>
+            <a class="nav-item ${nav == 'kb' ? 'active' : ''}" href="${ctx}/kb">
+                <span class="ico">📚</span>知识库
+            </a>
+            <a class="nav-item ${nav == 'qa' ? 'active' : ''}" href="${ctx}/qa">
+                <span class="ico">💬</span>智能问答
+            </a>
+            <a class="nav-item ${nav == 'notify' ? 'active' : ''}" href="${ctx}/notify">
+                <span class="ico">🔔</span>消息通知
+                <lab:if test="${unread > 0}"><span class="count">${unread}</span></lab:if>
+            </a>
+
+            <lab:if test="${me.role == 'ADMIN' or me.role == 'TEACHER'}">
+                <div class="nav-group">管理后台</div>
+                <a class="nav-item ${nav == 'adminBorrow' ? 'active' : ''}" href="${ctx}/admin/borrow">
+                    <span class="ico">✅</span>审批中心
+                </a>
+                <a class="nav-item ${nav == 'adminEquip' ? 'active' : ''}" href="${ctx}/admin/equip">
+                    <span class="ico">🛠</span>设备管理
+                </a>
+                <a class="nav-item ${nav == 'adminKb' ? 'active' : ''}" href="${ctx}/admin/kb">
+                    <span class="ico">📝</span>知识维护
+                </a>
+                <a class="nav-item ${nav == 'adminUser' ? 'active' : ''}" href="${ctx}/admin/user">
+                    <span class="ico">👥</span>用户管理
+                </a>
+                <a class="nav-item ${nav == 'adminStats' ? 'active' : ''}" href="${ctx}/admin/stats">
+                    <span class="ico">📊</span>数据统计
+                </a>
+            </lab:if>
+        </nav>
+        <div class="sidebar-foot">
+            v${appVersion} · 实验中心
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-btn menu-btn" type="button" onclick="document.body.classList.toggle('nav-open')">☰</button>
+            <div class="topbar-title">${pageTitle}</div>
+            <div class="topbar-right">
+                <a class="icon-btn" href="${ctx}/notify" title="消息通知">🔔<i class="dot" id="unreadDot" data-count="${unread}"></i></a>
+                <a class="user-chip" href="${ctx}/profile" title="个人中心">
+                    <span class="avatar">${lab:avatar(me.real_name)}</span>
+                    <span class="user-meta">
+                        <strong>${lab:esc(me.real_name)}</strong>
+                        <small>${lab:role(me.role)}</small>
+                    </span>
+                </a>
+                <a class="logout" href="${ctx}/logout">退出</a>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="flash flash-${flash.type} ${empty flash ? 'hide' : ''}">
+                ${lab:esc(flash.msg)}
+            </div>

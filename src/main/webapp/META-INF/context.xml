@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  应用上下文配置。
+  · SameSite：会话 Cookie 设为 lax（防 CSRF），该属性由 Tomcat 的 CookieProcessor 提供。
+  · 数据源：默认使用内置 H2 文件库（${catalina.base}/labkb-data/labkb），
+    如需改用 MySQL，放开下面的 Resource，并在启动参数里指定驱动（见 docs/04-部署与演示.md）。
+-->
+<Context>
+    <CookieProcessor className="org.apache.tomcat.util.http.Rfc6265CookieProcessor"
+                     sameSiteCookies="lax"/>
+
+    <!--
+    <Resource name="jdbc/labdb" auth="Container" type="javax.sql.DataSource"
+              maxTotal="20" maxIdle="10" maxWaitMillis="10000"
+              username="root" password="123456"
+              driverClassName="com.mysql.cj.jdbc.Driver"
+              url="jdbc:mysql://127.0.0.1:3306/labkb?useUnicode=true&amp;characterEncoding=utf8&amp;serverTimezone=Asia/Shanghai"/>
+    -->
+</Context>
